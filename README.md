@@ -36,7 +36,7 @@ Tip: in the app, **Backup → Download my copy** saves a version with your colou
 
 ### Option 3: Clone it (for coders)
 ```bash
-git clone https://github.com/YOUR-USERNAME/doodle-boards.git
+git clone https://github.com/varshini2247/doodle-boards.git
 cd doodle-boards
 open index.html          # macOS. On Windows: start index.html
 ```
