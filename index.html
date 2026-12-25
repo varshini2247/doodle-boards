@@ -6,6 +6,11 @@
 <title>Doodle Boards</title>
 <meta name="description" content="A cosy, personal planning whiteboard. Sticky notes, flowchart steps you tick off, wobbly arrows, checklists, pictures and freehand drawing, in your own colours and style. Works offline, saves in your browser.">
 <meta name="theme-color" content="#E8C07D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Doodle Boards">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="fontlink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Patrick+Hand&family=Nunito:wght@400;600;700&display=swap">
@@ -722,6 +727,31 @@ apply(cfg);penCol=ACT;hist();cam();route();
  let started=false;db.collection("boards").onSnapshot(s=>{boards=s.docs.map(d=>({...d.data(),id:d.id}));if(!started){started=true;bid=null;route()}else if(!bid)home()});
  if(!cfg)openSetup(0,true)})();
 }
+</script>
+<div id="inst" hidden role="dialog" aria-label="Install Doodle Boards" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;max-width:min(440px,calc(100vw - 24px));background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:14px 16px;display:flex;gap:12px;align-items:center">
+ <img src="icons/icon-192.png" alt="" width="44" height="44" style="border-radius:11px;flex:none">
+ <p id="inst-t" style="margin:0;font-size:14.5px;line-height:1.35;flex:1"></p>
+ <button class="pill" id="inst-go" hidden style="flex:none">Install</button>
+ <button class="chip" id="inst-x" aria-label="Not now" style="flex:none;min-width:44px">&times;</button>
+</div>
+<script>
+/* Install as an app + work offline (only when opened from a web link, not as a downloaded file) */
+(function(){
+ if(!/^https?:$/.test(location.protocol))return;
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ if(standalone||localStorage.getItem("db-inst-hide"))return;
+ const box=document.getElementById("inst"),t=document.getElementById("inst-t"),go=document.getElementById("inst-go");
+ const hide=()=>{box.hidden=true;localStorage.setItem("db-inst-hide","1")};
+ document.getElementById("inst-x").onclick=hide;
+ const ios=/iP(ad|hone|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const safariMac=!ios&&/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg/.test(navigator.userAgent);
+ if(ios){t.innerHTML="<b>Make it an app:</b> tap Share <span aria-hidden=true>&#x2B06;&#xFE0E;</span> then <b>Add to Home Screen</b>. It works offline after that.";box.hidden=false}
+ else if(safariMac){t.innerHTML="<b>Make it an app:</b> in the menu bar choose File &rarr; <b>Add to Dock</b>. It works offline after that.";box.hidden=false}
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();t.innerHTML="<b>Install Doodle Boards</b> as an app. It opens in its own window and works offline.";go.hidden=false;box.hidden=false;
+  go.onclick=async()=>{e.prompt();await e.userChoice;hide()}});
+ addEventListener("appinstalled",hide);
+})();
 </script>
 </body>
 </html>

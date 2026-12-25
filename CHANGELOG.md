@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (26 December 2026)
+
+- Install it as an app. Open Doodle Boards from a web link and it offers to install: an Install button on laptops, or Share → Add to Home Screen on iPhone and iPad. It gets its own icon and opens in its own window.
+- Works offline once installed, and picks up new versions on its own whenever you're online.
+- New app icon.
+
 ## 1.0.0 (24 December 2026)
 
 The first public version.
