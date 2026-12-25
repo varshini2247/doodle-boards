@@ -2,7 +2,7 @@
    Saves the app on the device so it opens with no internet.
    When online, it fetches the newest version first, so updates arrive on their own.
    Bump VERSION whenever the app changes. */
-const VERSION = "doodle-boards-1.1.1";
+const VERSION = "doodle-boards-1.1.2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
   // The app itself: newest from the internet when possible, saved copy when offline.
   if (req.mode === "navigate" || (url.origin === location.origin)) {
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req, { cache: "no-store" }).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req.mode === "navigate" ? "./index.html" : req, copy)); }
         return res;
       }).catch(() => caches.match(req.mode === "navigate" ? "./index.html" : req).then(r => r || caches.match("./index.html")))

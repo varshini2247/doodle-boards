@@ -574,9 +574,18 @@ function shelf(){const l=pack.slice().sort((a,z)=>num(a.n)-num(z.n)||String(a.at
  $("pack").replaceChildren(...l.map(p=>{const b=el("button",p.light?"lt":"");b.append(pic(p.img,""),el("span","",p.name||"Sticker"));b.onclick=async()=>{
   if(taking){taking=false;try{await db.doc("pack/"+p.id).delete();pkmsg=""}catch{pkmsg="Couldn't take that out. Try once more."}shelf();return}
   $("dstk").close();addOne(mk("img",0,0,num(p.w,1)/num(p.h,1)>1.8?380:190,{img:p.img,t:p.name||"Sticker",dz:1,c:0}))};return b}))}
+/* iPad's Photos app often turns a transparent PNG into a JPEG with a white (or black) box.
+   If a sticker comes in with no see-through parts and a plain-coloured edge, take that edge colour out. */
+async function keyOut(f){if(f.type==="image/png"&&await moves(f))return f;try{const b=await createImageBitmap(f),s=Math.min(1,1400/Math.max(b.width,b.height)),W=Math.max(1,Math.round(b.width*s)),H=Math.max(1,Math.round(b.height*s)),c=el("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(b,0,0,W,H);const im=x.getImageData(0,0,W,H),d=im.data;
+ for(let i=3;i<d.length;i+=4)if(d[i]<250)return f;
+ const px=i=>[d[i],d[i+1],d[i+2]],cs=[0,(W-1)*4,(H-1)*W*4,((H-1)*W+W-1)*4].map(px),dist=(a,z)=>Math.max(Math.abs(a[0]-z[0]),Math.abs(a[1]-z[1]),Math.abs(a[2]-z[2]));
+ const k=cs[0];if(cs.some(q=>dist(q,k)>30))return f;
+ const seen=new Uint8Array(W*H),st=[];for(let X=0;X<W;X++){st.push(X,(H-1)*W+X)}for(let Y=0;Y<H;Y++){st.push(Y*W,Y*W+W-1)}
+ let n=0;while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;const i=p*4,e=dist(px(i),k);if(e>60)continue;d[i+3]=e<34?0:Math.round(255*(e-34)/26);n++;const X=p%W,Y=(p/W)|0;if(X>0)st.push(p-1);if(X<W-1)st.push(p+1);if(Y>0)st.push(p-W);if(Y<H-1)st.push(p+W)}
+ if(n<W*H*.05||n>W*H*.97)return f;x.putImageData(im,0,0);return await new Promise(r=>c.toBlob(z=>r(z||f),"image/png"))}catch{return f}}
 async function look1(f){const b=await createImageBitmap(f),c=el("canvas"),s=Math.min(1,200/Math.max(b.width,b.height));c.width=Math.max(1,b.width*s);c.height=Math.max(1,b.height*s);const x=c.getContext("2d");x.drawImage(b,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;let n=0,t=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>120){n++;t+=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255}return{w:b.width,h:b.height,light:n<c.width*c.height*.97&&n>0&&t/n>.66}}
 $("pk-add").onclick=()=>$("pkfile").click();$("pk-rm").onclick=()=>{taking=!taking;pkmsg="";shelf()};
-$("pkfile").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let bad=0,k=0;for(const f of fs){pkmsg="Adding "+(++k)+" of "+fs.length+"…";shelf();try{const g=await shrink(f),m=await look1(g).catch(()=>({w:1,h:1,light:false})),r=await assets.upload(g),nm=f.name.replace(/\.[^.]+$/,"").replace(/_/g," ").trim();await db.doc("pack/"+uid()).set({name:/^(untitled|img|image)/i.test(nm)?"My sticker":nm.slice(0,40),img:r.id,...m,n:1000,at:new Date().toISOString()})}catch{bad++}}
+$("pkfile").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let bad=0,k=0;for(const f of fs){pkmsg="Adding "+(++k)+" of "+fs.length+"…";shelf();try{const g=await keyOut(await shrink(f)),m=await look1(g).catch(()=>({w:1,h:1,light:false})),r=await assets.upload(g),nm=f.name.replace(/\.[^.]+$/,"").replace(/_/g," ").trim();await db.doc("pack/"+uid()).set({name:/^(untitled|img|image)/i.test(nm)?"My sticker":nm.slice(0,40),img:r.id,...m,n:1000,at:new Date().toISOString()})}catch{bad++}}
  pkmsg=bad?bad+" didn't add. Try a PNG, or a smaller file.":"";shelf()};
 
 /* ---------- pointer ---------- */
@@ -734,11 +743,26 @@ apply(cfg);penCol=ACT;hist();cam();route();
  <button class="pill" id="inst-go" hidden style="flex:none">Install</button>
  <button class="chip" id="inst-x" aria-label="Not now" style="flex:none;min-width:44px">&times;</button>
 </div>
+<div id="upd" hidden role="status" style="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;max-width:min(420px,calc(100vw - 24px));background:var(--act);color:var(--onact);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center">
+ <p style="margin:0;font-size:14.5px;line-height:1.3;flex:1"><b>A new version is ready ✨</b><br>Your boards stay just as they are.</p>
+ <button class="chip" id="upd-go" style="flex:none">Update</button>
+</div>
 <script>
 /* Install as an app + work offline (only when opened from a web link, not as a downloaded file) */
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
- if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ const APP_V="1.1.2";
+ let reg=null;
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>reg=r).catch(()=>{});
+ /* Check for a newer version whenever the app is opened or brought back, so nobody has to reinstall */
+ const upd=document.getElementById("upd");
+ document.getElementById("upd-go").onclick=()=>{upd.hidden=true;location.reload()};
+ let fresh=true;
+ async function check(){if(!navigator.onLine)return;try{reg&&reg.update().catch(()=>{});const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
+  if(v&&v!==APP_V){if(fresh&&!sessionStorage.getItem("db-upd-"+v)){sessionStorage.setItem("db-upd-"+v,"1");location.reload();return}upd.hidden=false}}catch{}fresh=false}
+ check();setTimeout(()=>{fresh=false},4000);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()});
+ addEventListener("online",check);setInterval(check,30*60*1000);
  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(standalone||localStorage.getItem("db-inst-hide"))return;
  const box=document.getElementById("inst"),t=document.getElementById("inst-t"),go=document.getElementById("inst-go");

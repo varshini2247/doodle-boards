@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 (26 December 2026)
+
+- Stickers that arrive with a plain white or black box (iPad's Photos app often does this to transparent PNGs) get the box taken out automatically when you add them.
+- Updates arrive without reinstalling. The app checks for a new version every time you open it or come back to it. Right after opening it updates straight away; while you're working it shows a little Update button instead, so nothing gets interrupted.
+
 ## 1.1.1 (26 December 2026)
 
 - Your own stickers stay see-through on the board. Light-coloured stickers used to get a dark box behind them; that's gone, including on stickers you already placed.
