@@ -481,7 +481,7 @@ function P(cls,id,f,txt,ph){const p=el("p",cls,txt||ph);if(!txt)p.classList.add(
 function draw(id){const i=items[id];let n=nodes[id];if(!n){n=nodes[id]=el("div");n.dataset.id=id;$("world").append(n)}
  const c=cl(num(i.c)|0,0,4),bg=c?PAL[c]:ROLE.card;
  n.style.left=num(i.x)+"px";n.style.top=num(i.y)+"px";n.style.width=cl(num(i.w,220),10,4000)+"px";n.style.zIndex=num(i.z,2)|0;n.style.transform=i.r&&!T.tidy?`rotate(${num(i.r)}deg)`:"";
- const cls=`it ${["note","step","text","list","spot","img","ink","stk"].includes(i.k)?i.k:"note"} c${c} ${i.sh==="r"||i.sh==="q"?i.sh:""} ${i.d?"done":""} ${i.dz?"dz"+(c?" bk":""):""} ${sel.has(id)?"on":""}`;if(n.className!==cls)n.className=cls;
+ const cls=`it ${["note","step","text","list","spot","img","ink","stk"].includes(i.k)?i.k:"note"} c${c} ${i.sh==="r"||i.sh==="q"?i.sh:""} ${i.d?"done":""} ${i.dz?"dz":""} ${sel.has(id)?"on":""}`;if(n.className!==cls)n.className=cls;
  if(same.get(n)===i&&n.dataset.br===String(LOOK)&&n.dataset.s===String(sel.has(id))||edit?.id===id)return;same.set(n,i);n.dataset.br=LOOK;n.dataset.s=sel.has(id);
  n.style.setProperty("--bg",bg);n.style.setProperty("--fg",on(bg));n.style.setProperty("--tx",c?PAL[c]:"var(--ink)");n.replaceChildren();n.style.height="";
  const s=sel.has(id);
@@ -573,7 +573,7 @@ function shelf(){const l=pack.slice().sort((a,z)=>num(a.n)-num(z.n)||String(a.at
  $("pack").classList.toggle("rm",taking);$("pk-rm").hidden=!l.length&&!taking;$("pk-rm").textContent=taking?"Done":"Take one out";$("pk-rm").setAttribute("aria-pressed",taking);
  $("pack").replaceChildren(...l.map(p=>{const b=el("button",p.light?"lt":"");b.append(pic(p.img,""),el("span","",p.name||"Sticker"));b.onclick=async()=>{
   if(taking){taking=false;try{await db.doc("pack/"+p.id).delete();pkmsg=""}catch{pkmsg="Couldn't take that out. Try once more."}shelf();return}
-  $("dstk").close();addOne(mk("img",0,0,num(p.w,1)/num(p.h,1)>1.8?380:190,{img:p.img,t:p.name||"Sticker",dz:1,c:p.light?ACT:0}))};return b}))}
+  $("dstk").close();addOne(mk("img",0,0,num(p.w,1)/num(p.h,1)>1.8?380:190,{img:p.img,t:p.name||"Sticker",dz:1,c:0}))};return b}))}
 async function look1(f){const b=await createImageBitmap(f),c=el("canvas"),s=Math.min(1,200/Math.max(b.width,b.height));c.width=Math.max(1,b.width*s);c.height=Math.max(1,b.height*s);const x=c.getContext("2d");x.drawImage(b,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;let n=0,t=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>120){n++;t+=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255}return{w:b.width,h:b.height,light:n<c.width*c.height*.97&&n>0&&t/n>.66}}
 $("pk-add").onclick=()=>$("pkfile").click();$("pk-rm").onclick=()=>{taking=!taking;pkmsg="";shelf()};
 $("pkfile").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let bad=0,k=0;for(const f of fs){pkmsg="Adding "+(++k)+" of "+fs.length+"…";shelf();try{const g=await shrink(f),m=await look1(g).catch(()=>({w:1,h:1,light:false})),r=await assets.upload(g),nm=f.name.replace(/\.[^.]+$/,"").replace(/_/g," ").trim();await db.doc("pack/"+uid()).set({name:/^(untitled|img|image)/i.test(nm)?"My sticker":nm.slice(0,40),img:r.id,...m,n:1000,at:new Date().toISOString()})}catch{bad++}}

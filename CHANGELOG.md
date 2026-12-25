@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (26 December 2026)
+
+- Your own stickers stay see-through on the board. Light-coloured stickers used to get a dark box behind them; that's gone, including on stickers you already placed.
+
 ## 1.1.0 (26 December 2026)
 
 - Install it as an app. Open Doodle Boards from a web link and it offers to install: an Install button on laptops, or Share → Add to Home Screen on iPhone and iPad. It gets its own icon and opens in its own window.

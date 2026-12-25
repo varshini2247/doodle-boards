@@ -2,7 +2,7 @@
    Saves the app on the device so it opens with no internet.
    When online, it fetches the newest version first, so updates arrive on their own.
    Bump VERSION whenever the app changes. */
-const VERSION = "doodle-boards-1.1.0";
+const VERSION = "doodle-boards-1.1.1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
